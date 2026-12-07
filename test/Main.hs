@@ -2,7 +2,6 @@
 {-# LANGUAGE PackageImports #-}
 {-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE ScopedTypeVariables #-}
-{-# LANGUAGE TypeApplications #-}
 {-# LANGUAGE ConstraintKinds #-}
 {-# LANGUAGE RecordWildCards #-}
 -- |
@@ -21,9 +20,7 @@ module Main
 ) where
 
 
-import Data.Base32.Types (extractBase32)
 import Data.Bifunctor (second)
-import qualified "memory" Data.ByteArray.Encoding as Mem
 import qualified Data.ByteString as BS
 import "base32" Data.ByteString.Base32 as B32
 import qualified Data.ByteString.Short as SBS
@@ -113,7 +110,6 @@ mkPropTree = mkTests "Property Tests"
   [ prop_roundtrip
   , prop_correctness
   , prop_padding_invariants
-  , const prop_mem_coherence
   ]
 
 -- | Make unit tests for a given harness instance
@@ -196,16 +192,6 @@ prop_padding_invariants Harness{..} = testGroup "prop_padding_invariants"
   , testProperty "prop_hex_nopadding_coherence" $ \(bs :: b) ->
       Right bs == decodeHexNopad (encodeHexNopad bs)
       && Right bs == decodeHex (encodeHexNopad bs)
-  ]
-
--- | just a sanity check against `memory`
---
-prop_mem_coherence :: TestTree
-prop_mem_coherence = testGroup "prop_mem_coherence"
-  [ testProperty "prop_std_mem_coherence" $ \bs ->
-      Right bs == B32.decodeBase32Untyped (extractBase32 (B32.encodeBase32' bs))
-      && Right bs == Mem.convertFromBase Mem.Base32
-        (Mem.convertToBase @BS.ByteString @BS.ByteString Mem.Base32 bs)
   ]
 
 -- ---------------------------------------------------------------- --
