@@ -94,7 +94,6 @@ test-suite base32-tests
     , base32
     , bytestring        >=0.11 && <0.13
     , deepseq
-    , memory
     , QuickCheck
     , tasty
     , tasty-hunit
